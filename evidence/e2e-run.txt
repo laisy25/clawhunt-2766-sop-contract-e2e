@@ -1,0 +1,41 @@
+SOP 事件派发端到端演示（真实 uvicorn + httpx）
+时间：2026-12-06T06:56:09+08:00
+Python：3.14.0　数据库：SQLite 文件（同一套 ORM 元数据）
+监听：http://127.0.0.1:54196
+
+  [PASS] 健康检查 — ok
+
+配置：事件类型=contract.signed　模板=NEW_MEMBER_ONBOARDING　时区=Asia/Shanghai　轮询预算=30 次 / 1.0 秒
+
+① 投递事件 contract.signed（event_id=evt-2766-contract-signed-0001，occurred_at=2026-12-04T16:00:00+08:00）
+   HTTP 202　30 ms　created=True　task_count=7　due_at=2026-12-09T16:00:00+08:00
+  [PASS] 事件入口受理并派发 — HTTP 202, task_count=7
+
+② 轮询 GET /api/sop/tasks?company_id=（最多 30 次、间隔 1 秒）
+   第 1 次命中，耗时 0.007 秒　实例 1 个 / 待办 7 条
+   实例 6b048eca-dc1f-4608-a2eb-6fec85f31c22　负责人 陈嘉禾（虚构）（44444444-4444-4444-8444-444444444444）　触发 2026-12-04T16:00:00+08:00 → 截止 2026-12-09T16:00:00+08:00
+  [PASS] 实例数 1、待办数 7 — {'instances': 1, 'tasks': 7}
+  [PASS] 负责人为该企业的会员经理 — 陈嘉禾（虚构）
+  [PASS] 周五 16:00 触发的截止时间为下周三 16:00 — 2026-12-09T16:00:00+08:00
+
+   待办清单：
+    1. 核对入会资料　状态=pending　负责人=陈嘉禾（虚构）　截止=2026-12-09T16:00:00+08:00
+    2. 建立会员档案　状态=pending　负责人=陈嘉禾（虚构）　截止=2026-12-09T16:00:00+08:00
+    3. 分配会员权益　状态=pending　负责人=陈嘉禾（虚构）　截止=2026-12-09T16:00:00+08:00
+    4. 开通空间门禁　状态=pending　负责人=陈嘉禾（虚构）　截止=2026-12-09T16:00:00+08:00
+    5. 安排首次拜访　状态=pending　负责人=陈嘉禾（虚构）　截止=2026-12-09T16:00:00+08:00
+    6. 录入需求画像　状态=pending　负责人=陈嘉禾（虚构）　截止=2026-12-09T16:00:00+08:00
+    7. 发送入会确认　状态=pending　负责人=陈嘉禾（虚构）　截止=2026-12-09T16:00:00+08:00
+
+③ 同一 event_id 再投递一次
+   HTTP 200　created=False　reason=event_id_replay　instance_id=6b048eca-dc1f-4608-a2eb-6fec85f31c22
+  [PASS] 重复投递后实例数仍为 1 — reason=event_id_replay, counts={'instances': 1, 'tasks': 7}
+
+④ 企业微信桩 outbox
+   通知数 1　接收人 wx_mm_1001　类型 sop_todo_digest　状态 pending　标题 新会员入会待办（7 项）
+  [PASS] 会员经理收到且仅收到 1 条待办通知 — 1
+  [PASS] 事件审计状态为 dispatched — dispatched
+
+服务已停止（监听端口 54196 已释放）
+
+结果：8/8 项通过

@@ -1,0 +1,106 @@
+{
+  "company_id": "33333333-3333-4333-8333-333333333333",
+  "company_name": "星桥科技（虚构）",
+  "member_manager": {
+    "staff_id": "44444444-4444-4444-8444-444444444444",
+    "name": "陈嘉禾（虚构）",
+    "wecom_userid": "wx_mm_1001"
+  },
+  "instances": [
+    {
+      "instance_id": "f28bee85-deb0-4fb5-afe0-ac4dd0a78494",
+      "template_code": "NEW_MEMBER_ONBOARDING",
+      "template_version": 1,
+      "status": "running",
+      "assignee_id": "44444444-4444-4444-8444-444444444444",
+      "assignee_name": "陈嘉禾（虚构）",
+      "trigger_at": "2026-12-04T16:00:00+08:00",
+      "due_at": "2026-12-09T16:00:00+08:00",
+      "task_total": 7,
+      "source_event_id": "evt-2766-contract-signed-0001"
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "10640104-c766-4676-8656-01ea42d899a5",
+      "instance_id": "f28bee85-deb0-4fb5-afe0-ac4dd0a78494",
+      "seq": 1,
+      "title": "核对入会资料",
+      "role_code": "member_manager",
+      "assignee_id": "44444444-4444-4444-8444-444444444444",
+      "assignee_name": "陈嘉禾（虚构）",
+      "due_at": "2026-12-09T16:00:00+08:00",
+      "status": "pending"
+    },
+    {
+      "task_id": "f4551382-fb20-4e74-80f0-5b2d55f58388",
+      "instance_id": "f28bee85-deb0-4fb5-afe0-ac4dd0a78494",
+      "seq": 2,
+      "title": "建立会员档案",
+      "role_code": "member_manager",
+      "assignee_id": "44444444-4444-4444-8444-444444444444",
+      "assignee_name": "陈嘉禾（虚构）",
+      "due_at": "2026-12-09T16:00:00+08:00",
+      "status": "pending"
+    },
+    {
+      "task_id": "af31c921-cea4-41cd-a548-2a97d9924d07",
+      "instance_id": "f28bee85-deb0-4fb5-afe0-ac4dd0a78494",
+      "seq": 3,
+      "title": "分配会员权益",
+      "role_code": "member_manager",
+      "assignee_id": "44444444-4444-4444-8444-444444444444",
+      "assignee_name": "陈嘉禾（虚构）",
+      "due_at": "2026-12-09T16:00:00+08:00",
+      "status": "pending"
+    },
+    {
+      "task_id": "a1bb2140-194a-4d44-99d0-6d517dcf9370",
+      "instance_id": "f28bee85-deb0-4fb5-afe0-ac4dd0a78494",
+      "seq": 4,
+      "title": "开通空间门禁",
+      "role_code": "member_manager",
+      "assignee_id": "44444444-4444-4444-8444-444444444444",
+      "assignee_name": "陈嘉禾（虚构）",
+      "due_at": "2026-12-09T16:00:00+08:00",
+      "status": "pending"
+    },
+    {
+      "task_id": "2381e20a-7f90-473c-a2eb-e88701b90746",
+      "instance_id": "f28bee85-deb0-4fb5-afe0-ac4dd0a78494",
+      "seq": 5,
+      "title": "安排首次拜访",
+      "role_code": "member_manager",
+      "assignee_id": "44444444-4444-4444-8444-444444444444",
+      "assignee_name": "陈嘉禾（虚构）",
+      "due_at": "2026-12-09T16:00:00+08:00",
+      "status": "pending"
+    },
+    {
+      "task_id": "b08a53ee-8691-415c-8317-8424f7ab892c",
+      "instance_id": "f28bee85-deb0-4fb5-afe0-ac4dd0a78494",
+      "seq": 6,
+      "title": "录入需求画像",
+      "role_code": "member_manager",
+      "assignee_id": "44444444-4444-4444-8444-444444444444",
+      "assignee_name": "陈嘉禾（虚构）",
+      "due_at": "2026-12-09T16:00:00+08:00",
+      "status": "pending"
+    },
+    {
+      "task_id": "5358f3fa-ed9a-48c3-ade9-59e5c6e7fee6",
+      "instance_id": "f28bee85-deb0-4fb5-afe0-ac4dd0a78494",
+      "seq": 7,
+      "title": "发送入会确认",
+      "role_code": "member_manager",
+      "assignee_id": "44444444-4444-4444-8444-444444444444",
+      "assignee_name": "陈嘉禾（虚构）",
+      "due_at": "2026-12-09T16:00:00+08:00",
+      "status": "pending"
+    }
+  ],
+  "counts": {
+    "instances": 1,
+    "tasks": 7
+  }
+}

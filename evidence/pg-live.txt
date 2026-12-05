@@ -1,0 +1,40 @@
+真实 PostgreSQL 16.9 复跑（证据：evidence/pg-live.txt）
+时间：2026-12-06T06:56:18+08:00
+Python：3.14.0　DSN：postgresql+psycopg://postgres@127.0.0.1:5417/sop_e2e
+
+① 连接与迁移
+   PostgreSQL 16.9
+   alembic upgrade head → 3a7d5add212e；业务表 9 张；payload=jsonb；created_at=timestamp with time zone；id=uuid
+  [PASS] 迁移在真库执行 — 3a7d5add212e
+  [PASS] 业务表 9 张 — 9
+  [PASS] payload 落 jsonb — jsonb
+  [PASS] 时间列为 timestamptz — timestamp with time zone
+  [PASS] 主键列为 uuid — uuid
+  [PASS] 三层唯一键存在 — uq_sop_event_org_event、uq_sop_instance_org_source、uq_wecom_outbox_dedup
+
+② 种子数据：企业 33333333-3333-4333-8333-333333333333　会员经理 44444444-4444-4444-8444-444444444444　SOP NEW_MEMBER_ONBOARDING v1（7 步 / 3 个工作日）
+
+③ 并发重投：2 个同 event_id + 2 个同合同不同 event_id（4 线程同时打）
+   请求 1: HTTP 200　created=False　reason=event_id_replay　instance=097eba82-0b34-48ce-96f2-f0652e66f526
+   请求 2: HTTP 200　created=False　reason=business_key_exists　instance=097eba82-0b34-48ce-96f2-f0652e66f526
+   请求 3: HTTP 200　created=False　reason=event_id_replay　instance=097eba82-0b34-48ce-96f2-f0652e66f526
+   请求 4: HTTP 202　created=True　reason=dispatched　instance=097eba82-0b34-48ce-96f2-f0652e66f526
+  [PASS] 并发请求无 5xx — [200, 200, 200, 202]
+  [PASS] 并发下只创建一个实例 — {'097eba82-0b34-48ce-96f2-f0652e66f526'}
+
+   库内实际：实例 1、待办 7、outbox 1、事件 2；截止为周三 16:00 的待办 7 条
+  [PASS] 实例数 1 — 1
+  [PASS] 待办数 7 — 7
+  [PASS] outbox 通知数 1 — 1
+  [PASS] 事件审计 2 条（1 dispatched + 1 deduplicated） — 2
+  [PASS] 7 条待办截止均为 2026-12-09 16:00+08 — 7
+  [PASS] 待办负责人唯一且为会员经理 — ['44444444-4444-4444-8444-444444444444']
+  [PASS] jsonb 取值可用 — HT-2026-1204-0001
+  [PASS] payload 列类型 jsonb — jsonb
+  [PASS] 数据库唯一键拦得住重复 event_id — IntegrityError
+  [PASS] 待办截止时间均已落库 — 0
+  [PASS] outbox 载荷为 jsonb — jsonb
+
+PG 实例与 uvicorn 均已停止（不删除客户数据库）
+
+结果：19/19 项通过
