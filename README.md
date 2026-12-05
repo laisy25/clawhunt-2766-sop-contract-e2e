@@ -187,6 +187,19 @@ Fri 2026-12-04 16:00 +08  ──3 个工作日──▶  Wed 2026-12-09 16:00 +0
 | `evidence/tests.txt` | `python -m pytest` 全量输出（UTF-8） |
 | `evidence/e2e-run.txt` | 真实 uvicorn + httpx：投递、轮询、重投、outbox，逐项 PASS |
 | `evidence/pg-live.txt` | 真实 PostgreSQL 16.9：`alembic upgrade head`、jsonb/uuid/timestamptz、4 线程并发重投、唯一键拦截 |
+| `evidence/ci-run.txt` | GitHub Actions 运行记录（pytest + PostgreSQL 16 两个 job 均 success） |
+
+## CI（GitHub Actions）
+
+![tests](https://github.com/laisy25/clawhunt-2766-sop-contract-e2e/actions/workflows/tests.yml/badge.svg)
+
+[`.github/workflows/tests.yml`](.github/workflows/tests.yml) 两个 job：
+
+1. **pytest (SQLite)**：`python -m pytest`，85 条全绿；
+2. **PostgreSQL 16 live check**：`postgres:16` service 容器 + `alembic upgrade head` + 4 线程并发重投，
+   校验 1 实例 / 7 待办 / 1 通知与 jsonb / timestamptz / uuid，`evidence/pg-live.txt` 作为 artifact 上传。
+
+最近一次运行：<https://github.com/laisy25/clawhunt-2766-sop-contract-e2e/actions/runs/47579778415>（success，见 `evidence/ci-run.txt`）。
 
 ## 生产可行性与未真跑项
 

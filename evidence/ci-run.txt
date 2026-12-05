@@ -1,0 +1,15 @@
+# GitHub Actions 运行记录
+
+- 工作流：tests（`.github/workflows/tests.yml`）
+- 提交：8b8bb6a8ad95287eea574506102a38ff177cd66c
+- 运行：https://github.com/laisy25/clawhunt-2766-sop-contract-e2e/actions/runs/47579778415
+- 结论：success（2026-12-05T22:57:46Z → 22:58:18Z）
+
+| Job | 环境 | 结论 |
+| --- | --- | --- |
+| pytest (SQLite) | ubuntu-latest / Python 3.12 | success |
+| PostgreSQL 16 live check | ubuntu-latest / Python 3.12 + postgres:16 service | success |
+
+PostgreSQL job 执行 `scripts/pg_live_check.py`：DROP/CREATE schema → `alembic upgrade head` → 4 线程并发重投 →
+核对 1 实例 / 7 待办 / 1 通知、jsonb / timestamptz / uuid 与三层唯一键，并将 `evidence/pg-live.txt` 作为
+artifact 上传。
