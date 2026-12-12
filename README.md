@@ -138,6 +138,11 @@ Fri 2026-12-04 16:00 +08  ──3 个工作日──▶  Wed 2026-12-09 16:00 +0
         （周末跳过）                    （7 条待办截止时间相同）
 ```
 
+前置要求：演示种子不配置 `calendar_exception`（无节假日、无调休），所以 `due_at` 断言为固定的
+`2026-12-09T16:00:00+08:00`。若目标环境的 `calendar_exception` 有 holiday/workday 行，同一触发时刻的
+截止会相应前移/后移；此时用 `python scripts/verify_acceptance.py --holidays <YYYY-MM-DD> ...` 传入同一组
+例外，脚本会用与库里一致的日历算期望值，断言字段不变。
+
 ## 数据与配置来源
 
 | 数据/配置 | 来源 | 获取方式 |
@@ -238,7 +243,7 @@ Fri 2026-12-04 16:00 +08  ──3 个工作日──▶  Wed 2026-12-09 16:00 +0
 
 ## 生产可行性与未真跑项
 
-- **多实例/并发**：事件行 `ON CONFLICT DO NOTHING`、实例与通知各有唯一键；真库 4 线程并发实测只落 1 个实例、1 条通知。
+- **多实例/并发**：事件行 `ON CONFLICT DO NOTHING`、实例与通知各有唯一键；真库 4 线程并发实测只落 1 个实例、1 条通知。复现命令 `python scripts/pg_live_check.py`，判定行 `evidence/pg-live.txt` 末尾的 `结果：19/19 项通过` 与 `[PASS] 数据库唯一键拦得住重复 event_id — IntegrityError`；需要本机 PostgreSQL 16，连接串用 `--dsn` 或 `PG_DSN` 覆盖。
 - **重试/去重**：三层唯一键 + 冲突后回滚重读；重复投递幂等，事件审计保留 `dispatched` / `deduplicated` 两种状态。
 - **超时/失败**：前置数据缺失返回明确错误码且不落半成品；轮询预算可配；真实企业微信发送失败由适配器按 `attempts` 退避重试（本单只落 outbox）。
 - **未真跑**：Docker 容器、CI 运行记录、客户云账号、真实企业微信/微信小程序登录态、真实 S3-SOP 引擎联调。本机以 PostgreSQL 16.9 + 真实 uvicorn/HTTP 等价验证；若验收方要求容器内执行，`requirements.txt` 可直接构建镜像，无需改代码。
