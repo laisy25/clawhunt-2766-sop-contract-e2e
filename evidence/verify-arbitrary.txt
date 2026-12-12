@@ -1,0 +1,180 @@
+验收复算：任意输入 + 标准答案可复算（真实 uvicorn + httpx，独立轮询与独立工作日算法）
+时间：2026-12-12T19:05:39+08:00
+Python：3.14.0　数据库：verify-arbitrary.db（新建空库）
+随机种子：20261212　用例数：7　节假日例外：无
+监听：http://127.0.0.1:62655
+
+标准答案来自服务自身声明：模板 NEW_MEMBER_ONBOARDING v1　步骤数 7　时限 3 个工作日
+步骤：1.核对入会资料 / 2.建立会员档案 / 3.分配会员权益 / 4.开通空间门禁 / 5.安排首次拜访 / 6.录入需求画像 / 7.发送入会确认
+
+=== 用例 0：sample-friday-1600　触发 2026-12-04T16:00:00+08:00（Fri）　标准答案 due_at=2026-12-09T16:00:00+08:00 ===
+  [OK  ] sample-friday-1600.POST /api/events 状态码 = 202
+  [OK  ] sample-friday-1600.created = True
+  [OK  ] sample-friday-1600.task_count = 7
+  [OK  ] sample-friday-1600.due_at = datetime.datetime(2026, 12, 9, 16, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=28800)))
+  [OK  ] sample-friday-1600.轮询次数 ≤ 30 = True
+  [OK  ] sample-friday-1600.counts.instances = 1
+  [OK  ] sample-friday-1600.counts.tasks = 7
+  [OK  ] sample-friday-1600.实例 due_at = datetime.datetime(2026, 12, 9, 16, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=28800)))
+  [OK  ] sample-friday-1600.instance.source_event_id = 'evt-2766-contract-signed-0001'
+  [OK  ] sample-friday-1600.instance.assignee_id = '44444444-4444-4444-8444-444444444444'
+  [OK  ] sample-friday-1600.本实例待办数 = 7
+  [OK  ] sample-friday-1600.待办 seq = [1, 2, 3, 4, 5, 6, 7]
+  [OK  ] sample-friday-1600.待办标题 = ['核对入会资料', '建立会员档案', '分配会员权益', '开通空间门禁', '安排首次拜访', '录入需求画像', '发送入会确认']
+  [OK  ] sample-friday-1600.待办 role_code = {'member_manager'}
+  [OK  ] sample-friday-1600.待办 assignee_id = {'44444444-4444-4444-8444-444444444444'}
+  [OK  ] sample-friday-1600.待办 due_at = {datetime.datetime(2026, 12, 9, 16, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=28800)))}
+  [OK  ] sample-friday-1600.重投状态码 = 200
+  [OK  ] sample-friday-1600.重投 reason = 'event_id_replay'
+  [OK  ] sample-friday-1600.重投后 counts = {'instances': 1, 'tasks': 7}
+  [OK  ] sample-friday-1600.outbox.count = 1
+  [OK  ] sample-friday-1600.outbox 接收人 = {'wx_mm_1001'}
+  [OK  ] sample-friday-1600.每条通知是一实例一条 = 1
+
+=== 用例 1：random-01-Sat　触发 2027-01-09T09:30:00+08:00（Sat）　标准答案 due_at=2027-01-13T09:30:00+08:00 ===
+  [OK  ] random-01-Sat.POST /api/events 状态码 = 202
+  [OK  ] random-01-Sat.created = True
+  [OK  ] random-01-Sat.task_count = 7
+  [OK  ] random-01-Sat.due_at = datetime.datetime(2027, 1, 13, 9, 30, tzinfo=datetime.timezone(datetime.timedelta(seconds=28800)))
+  [OK  ] random-01-Sat.轮询次数 ≤ 30 = True
+  [OK  ] random-01-Sat.counts.instances = 2
+  [OK  ] random-01-Sat.counts.tasks = 14
+  [OK  ] random-01-Sat.实例 due_at = datetime.datetime(2027, 1, 13, 9, 30, tzinfo=datetime.timezone(datetime.timedelta(seconds=28800)))
+  [OK  ] random-01-Sat.instance.source_event_id = 'evt-verify-196fe948-01'
+  [OK  ] random-01-Sat.instance.assignee_id = '44444444-4444-4444-8444-444444444444'
+  [OK  ] random-01-Sat.本实例待办数 = 7
+  [OK  ] random-01-Sat.待办 seq = [1, 2, 3, 4, 5, 6, 7]
+  [OK  ] random-01-Sat.待办标题 = ['核对入会资料', '建立会员档案', '分配会员权益', '开通空间门禁', '安排首次拜访', '录入需求画像', '发送入会确认']
+  [OK  ] random-01-Sat.待办 role_code = {'member_manager'}
+  [OK  ] random-01-Sat.待办 assignee_id = {'44444444-4444-4444-8444-444444444444'}
+  [OK  ] random-01-Sat.待办 due_at = {datetime.datetime(2027, 1, 13, 9, 30, tzinfo=datetime.timezone(datetime.timedelta(seconds=28800)))}
+  [OK  ] random-01-Sat.重投状态码 = 200
+  [OK  ] random-01-Sat.重投 reason = 'event_id_replay'
+  [OK  ] random-01-Sat.重投后 counts = {'instances': 2, 'tasks': 14}
+  [OK  ] random-01-Sat.outbox.count = 2
+  [OK  ] random-01-Sat.outbox 接收人 = {'wx_mm_1001'}
+  [OK  ] random-01-Sat.每条通知是一实例一条 = 2
+
+=== 用例 2：random-02-Fri　触发 2027-03-19T19:00:00+08:00（Fri）　标准答案 due_at=2027-03-24T19:00:00+08:00 ===
+  [OK  ] random-02-Fri.POST /api/events 状态码 = 202
+  [OK  ] random-02-Fri.created = True
+  [OK  ] random-02-Fri.task_count = 7
+  [OK  ] random-02-Fri.due_at = datetime.datetime(2027, 3, 24, 19, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=28800)))
+  [OK  ] random-02-Fri.轮询次数 ≤ 30 = True
+  [OK  ] random-02-Fri.counts.instances = 3
+  [OK  ] random-02-Fri.counts.tasks = 21
+  [OK  ] random-02-Fri.实例 due_at = datetime.datetime(2027, 3, 24, 19, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=28800)))
+  [OK  ] random-02-Fri.instance.source_event_id = 'evt-verify-154fc542-02'
+  [OK  ] random-02-Fri.instance.assignee_id = '44444444-4444-4444-8444-444444444444'
+  [OK  ] random-02-Fri.本实例待办数 = 7
+  [OK  ] random-02-Fri.待办 seq = [1, 2, 3, 4, 5, 6, 7]
+  [OK  ] random-02-Fri.待办标题 = ['核对入会资料', '建立会员档案', '分配会员权益', '开通空间门禁', '安排首次拜访', '录入需求画像', '发送入会确认']
+  [OK  ] random-02-Fri.待办 role_code = {'member_manager'}
+  [OK  ] random-02-Fri.待办 assignee_id = {'44444444-4444-4444-8444-444444444444'}
+  [OK  ] random-02-Fri.待办 due_at = {datetime.datetime(2027, 3, 24, 19, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=28800)))}
+  [OK  ] random-02-Fri.重投状态码 = 200
+  [OK  ] random-02-Fri.重投 reason = 'event_id_replay'
+  [OK  ] random-02-Fri.重投后 counts = {'instances': 3, 'tasks': 21}
+  [OK  ] random-02-Fri.outbox.count = 3
+  [OK  ] random-02-Fri.outbox 接收人 = {'wx_mm_1001'}
+  [OK  ] random-02-Fri.每条通知是一实例一条 = 3
+
+=== 用例 3：random-03-Sun　触发 2027-03-07T12:30:00+08:00（Sun）　标准答案 due_at=2027-03-10T12:30:00+08:00 ===
+  [OK  ] random-03-Sun.POST /api/events 状态码 = 202
+  [OK  ] random-03-Sun.created = True
+  [OK  ] random-03-Sun.task_count = 7
+  [OK  ] random-03-Sun.due_at = datetime.datetime(2027, 3, 10, 12, 30, tzinfo=datetime.timezone(datetime.timedelta(seconds=28800)))
+  [OK  ] random-03-Sun.轮询次数 ≤ 30 = True
+  [OK  ] random-03-Sun.counts.instances = 4
+  [OK  ] random-03-Sun.counts.tasks = 28
+  [OK  ] random-03-Sun.实例 due_at = datetime.datetime(2027, 3, 10, 12, 30, tzinfo=datetime.timezone(datetime.timedelta(seconds=28800)))
+  [OK  ] random-03-Sun.instance.source_event_id = 'evt-verify-95548273-03'
+  [OK  ] random-03-Sun.instance.assignee_id = '44444444-4444-4444-8444-444444444444'
+  [OK  ] random-03-Sun.本实例待办数 = 7
+  [OK  ] random-03-Sun.待办 seq = [1, 2, 3, 4, 5, 6, 7]
+  [OK  ] random-03-Sun.待办标题 = ['核对入会资料', '建立会员档案', '分配会员权益', '开通空间门禁', '安排首次拜访', '录入需求画像', '发送入会确认']
+  [OK  ] random-03-Sun.待办 role_code = {'member_manager'}
+  [OK  ] random-03-Sun.待办 assignee_id = {'44444444-4444-4444-8444-444444444444'}
+  [OK  ] random-03-Sun.待办 due_at = {datetime.datetime(2027, 3, 10, 12, 30, tzinfo=datetime.timezone(datetime.timedelta(seconds=28800)))}
+  [OK  ] random-03-Sun.重投状态码 = 200
+  [OK  ] random-03-Sun.重投 reason = 'event_id_replay'
+  [OK  ] random-03-Sun.重投后 counts = {'instances': 4, 'tasks': 28}
+  [OK  ] random-03-Sun.outbox.count = 4
+  [OK  ] random-03-Sun.outbox 接收人 = {'wx_mm_1001'}
+  [OK  ] random-03-Sun.每条通知是一实例一条 = 4
+
+=== 用例 4：random-04-Fri　触发 2027-02-19T21:30:00+08:00（Fri）　标准答案 due_at=2027-02-24T21:30:00+08:00 ===
+  [OK  ] random-04-Fri.POST /api/events 状态码 = 202
+  [OK  ] random-04-Fri.created = True
+  [OK  ] random-04-Fri.task_count = 7
+  [OK  ] random-04-Fri.due_at = datetime.datetime(2027, 2, 24, 21, 30, tzinfo=datetime.timezone(datetime.timedelta(seconds=28800)))
+  [OK  ] random-04-Fri.轮询次数 ≤ 30 = True
+  [OK  ] random-04-Fri.counts.instances = 5
+  [OK  ] random-04-Fri.counts.tasks = 35
+  [OK  ] random-04-Fri.实例 due_at = datetime.datetime(2027, 2, 24, 21, 30, tzinfo=datetime.timezone(datetime.timedelta(seconds=28800)))
+  [OK  ] random-04-Fri.instance.source_event_id = 'evt-verify-db1b3029-04'
+  [OK  ] random-04-Fri.instance.assignee_id = '44444444-4444-4444-8444-444444444444'
+  [OK  ] random-04-Fri.本实例待办数 = 7
+  [OK  ] random-04-Fri.待办 seq = [1, 2, 3, 4, 5, 6, 7]
+  [OK  ] random-04-Fri.待办标题 = ['核对入会资料', '建立会员档案', '分配会员权益', '开通空间门禁', '安排首次拜访', '录入需求画像', '发送入会确认']
+  [OK  ] random-04-Fri.待办 role_code = {'member_manager'}
+  [OK  ] random-04-Fri.待办 assignee_id = {'44444444-4444-4444-8444-444444444444'}
+  [OK  ] random-04-Fri.待办 due_at = {datetime.datetime(2027, 2, 24, 21, 30, tzinfo=datetime.timezone(datetime.timedelta(seconds=28800)))}
+  [OK  ] random-04-Fri.重投状态码 = 200
+  [OK  ] random-04-Fri.重投 reason = 'event_id_replay'
+  [OK  ] random-04-Fri.重投后 counts = {'instances': 5, 'tasks': 35}
+  [OK  ] random-04-Fri.outbox.count = 5
+  [OK  ] random-04-Fri.outbox 接收人 = {'wx_mm_1001'}
+  [OK  ] random-04-Fri.每条通知是一实例一条 = 5
+
+=== 用例 5：random-05-Wed　触发 2027-03-24T23:15:00+08:00（Wed）　标准答案 due_at=2027-03-29T23:15:00+08:00 ===
+  [OK  ] random-05-Wed.POST /api/events 状态码 = 202
+  [OK  ] random-05-Wed.created = True
+  [OK  ] random-05-Wed.task_count = 7
+  [OK  ] random-05-Wed.due_at = datetime.datetime(2027, 3, 29, 23, 15, tzinfo=datetime.timezone(datetime.timedelta(seconds=28800)))
+  [OK  ] random-05-Wed.轮询次数 ≤ 30 = True
+  [OK  ] random-05-Wed.counts.instances = 6
+  [OK  ] random-05-Wed.counts.tasks = 42
+  [OK  ] random-05-Wed.实例 due_at = datetime.datetime(2027, 3, 29, 23, 15, tzinfo=datetime.timezone(datetime.timedelta(seconds=28800)))
+  [OK  ] random-05-Wed.instance.source_event_id = 'evt-verify-10ee7cdc-05'
+  [OK  ] random-05-Wed.instance.assignee_id = '44444444-4444-4444-8444-444444444444'
+  [OK  ] random-05-Wed.本实例待办数 = 7
+  [OK  ] random-05-Wed.待办 seq = [1, 2, 3, 4, 5, 6, 7]
+  [OK  ] random-05-Wed.待办标题 = ['核对入会资料', '建立会员档案', '分配会员权益', '开通空间门禁', '安排首次拜访', '录入需求画像', '发送入会确认']
+  [OK  ] random-05-Wed.待办 role_code = {'member_manager'}
+  [OK  ] random-05-Wed.待办 assignee_id = {'44444444-4444-4444-8444-444444444444'}
+  [OK  ] random-05-Wed.待办 due_at = {datetime.datetime(2027, 3, 29, 23, 15, tzinfo=datetime.timezone(datetime.timedelta(seconds=28800)))}
+  [OK  ] random-05-Wed.重投状态码 = 200
+  [OK  ] random-05-Wed.重投 reason = 'event_id_replay'
+  [OK  ] random-05-Wed.重投后 counts = {'instances': 6, 'tasks': 42}
+  [OK  ] random-05-Wed.outbox.count = 6
+  [OK  ] random-05-Wed.outbox 接收人 = {'wx_mm_1001'}
+  [OK  ] random-05-Wed.每条通知是一实例一条 = 6
+
+=== 用例 6：random-06-Mon　触发 2026-12-07T19:15:00+08:00（Mon）　标准答案 due_at=2026-12-10T19:15:00+08:00 ===
+  [OK  ] random-06-Mon.POST /api/events 状态码 = 202
+  [OK  ] random-06-Mon.created = True
+  [OK  ] random-06-Mon.task_count = 7
+  [OK  ] random-06-Mon.due_at = datetime.datetime(2026, 12, 10, 19, 15, tzinfo=datetime.timezone(datetime.timedelta(seconds=28800)))
+  [OK  ] random-06-Mon.轮询次数 ≤ 30 = True
+  [OK  ] random-06-Mon.counts.instances = 7
+  [OK  ] random-06-Mon.counts.tasks = 49
+  [OK  ] random-06-Mon.实例 due_at = datetime.datetime(2026, 12, 10, 19, 15, tzinfo=datetime.timezone(datetime.timedelta(seconds=28800)))
+  [OK  ] random-06-Mon.instance.source_event_id = 'evt-verify-018c4eb3-06'
+  [OK  ] random-06-Mon.instance.assignee_id = '44444444-4444-4444-8444-444444444444'
+  [OK  ] random-06-Mon.本实例待办数 = 7
+  [OK  ] random-06-Mon.待办 seq = [1, 2, 3, 4, 5, 6, 7]
+  [OK  ] random-06-Mon.待办标题 = ['核对入会资料', '建立会员档案', '分配会员权益', '开通空间门禁', '安排首次拜访', '录入需求画像', '发送入会确认']
+  [OK  ] random-06-Mon.待办 role_code = {'member_manager'}
+  [OK  ] random-06-Mon.待办 assignee_id = {'44444444-4444-4444-8444-444444444444'}
+  [OK  ] random-06-Mon.待办 due_at = {datetime.datetime(2026, 12, 10, 19, 15, tzinfo=datetime.timezone(datetime.timedelta(seconds=28800)))}
+  [OK  ] random-06-Mon.重投状态码 = 200
+  [OK  ] random-06-Mon.重投 reason = 'event_id_replay'
+  [OK  ] random-06-Mon.重投后 counts = {'instances': 7, 'tasks': 49}
+  [OK  ] random-06-Mon.outbox.count = 7
+  [OK  ] random-06-Mon.outbox 接收人 = {'wx_mm_1001'}
+  [OK  ] random-06-Mon.每条通知是一实例一条 = 7
+
+服务已停止（端口 62655 已释放），耗时 1.2 秒
+
+判定字段：{"verdict": "PASS", "checks": 154, "failed": [], "cases": 7, "seed": 20261212, "elapsed_seconds": 1.2}

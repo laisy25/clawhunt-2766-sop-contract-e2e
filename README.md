@@ -21,6 +21,7 @@
 | `scripts/run_e2e.py` | 起真实 uvicorn，走真实 HTTP 复跑主链路 → `evidence/e2e-run.txt` |
 | `scripts/pg_live_check.py` | 真实 PostgreSQL 16.9：迁移、jsonb、并发重投、唯一键 → `evidence/pg-live.txt` |
 | `scripts/refresh_evidence.py` | 跑全量 pytest 并写 `evidence/tests.txt` |
+| `scripts/verify_acceptance.py` | **验收复算**：任意 event_id/occurred_at + 独立工作日算法算期望值，逐字段核对 HTTP/due_at/负责人/待办/重投/outbox → `evidence/verify-arbitrary.txt` |
 | `migrations/versions/3a7d5add212e_init_sop_event_dispatch.py` | 9 张表的 Alembic 迁移（真库 autogenerate） |
 | `evidence/tests.txt` / `evidence/e2e-run.txt` / `evidence/pg-live.txt` | 三份实跑证据 |
 | `docs/sop-engine-contract.md` | 与真实 S3-SOP 引擎/工作台对接的契约 |
@@ -33,6 +34,7 @@ python -m pytest                       # 全量用例
 python scripts/refresh_evidence.py     # 重写 evidence/tests.txt
 python scripts/run_e2e.py              # 真实 uvicorn + HTTP，写 evidence/e2e-run.txt
 python scripts/pg_live_check.py        # 需要本机 PG 16.9：迁移 + 并发复跑
+python scripts/verify_acceptance.py --cases 7 --seed 20261212   # 任意输入复算，写 evidence/verify-arbitrary.txt
 ```
 
 本机默认 SQLite 文件库（`var/sop-e2e.db`）；指定 PostgreSQL 时只改环境变量：
@@ -186,8 +188,41 @@ Fri 2026-12-04 16:00 +08  ──3 个工作日──▶  Wed 2026-12-09 16:00 +0
 | --- | --- |
 | `evidence/tests.txt` | `python -m pytest` 全量输出（UTF-8） |
 | `evidence/e2e-run.txt` | 真实 uvicorn + httpx：投递、轮询、重投、outbox，逐项 PASS |
+| `evidence/verify-arbitrary.txt` | 任意输入复算：`verdict`、`checks`、逐字段 `OK/FAIL`（第 0 组为样例事件） |
 | `evidence/pg-live.txt` | 真实 PostgreSQL 16.9：`alembic upgrade head`、jsonb/uuid/timestamptz、4 线程并发重投、唯一键拦截 |
 | `evidence/ci-run.txt` | GitHub Actions 运行记录（pytest + PostgreSQL 16 两个 job 均 success） |
+
+## 切换真实环境（三处配置 + 前置校验）
+
+演示环境与真实联调环境的差别只在下面三处；改完不需要动用例与断言：
+
+| 配置 | 演示值 | 真实环境取值 | 影响 |
+| --- | --- | --- | --- |
+| `BASE_URL`（用例/脚本的 `base_url`） | `http://127.0.0.1:8000` | 客户测试环境网关域名（`--base-url` 或 `Settings`） | 事件入口与轮询目标；生产在网关层加签，本仓库不加登录态 |
+| `DATABASE_URL` | `sqlite+pysqlite:///var/*.db` | `postgresql+psycopg://<user>:<pwd>@<host>:5432/<db>` | 先 `python -m alembic upgrade head`；迁移 `3a7d5add212e` |
+| `SOP_ORG_ID` / `SOP_SITE_ID` / `SOP_TEMPLATE_CODE` | 种子常量 | 客户真实机构/站点/模板编码 | 决定租户隔离、工作日历与派发用哪个已发布模板 |
+
+前置数据不满足时的报错码与处理（响应体 `error.code`，全部不落半成品，修好后原事件可直接重投）：
+
+| 症状 | `error.code` / HTTP | 处理 |
+| --- | --- | --- |
+| 企业不存在或不属于该 org | `company_not_found` / `404` | 核对 `company_id` 与 `SOP_ORG_ID` |
+| 企业已停用 | `company_inactive` / `409` | 在 CRM 恢复 `company.status=active` |
+| 企业没有会员经理 | `company_has_no_member_manager` / `409` | 分配 `role_code=member_manager` 的在职员工 |
+| 负责人角色不符 | `assignee_role_mismatch` / `409` | 改用会员经理，或修正 `payload.member_manager_id` |
+| 模板没有 published 版本 | `no_published_sop_template` / `409` | 在 S3-SOP 工作台发布 v1（7 步 / 3 个工作日） |
+
+## 验收复算（非循环）
+
+`scripts/verify_acceptance.py` 不依赖被测实现算期望值：
+
+- 期望 `due_at` 由脚本内独立工作日算法算出（不 import `app/calendar.py`），7 步标题与时限取自服务对外
+  声明的 `GET /api/sop/templates/{code}`（不读 `app/seed.py` 常量）；
+- 输入任意：`--cases N --seed S` 生成 N 组 event_id/occurred_at/contract_id，第 0 组固定为样例（周五 16:00）；
+- 判定字段：`POST /api/events` 状态码与 `created`/`task_count`/`due_at`、轮询 `counts`、实例
+  `due_at`/`assignee_id`/`source_event_id`、7 条待办的 `seq`/`title`/`role_code`/`assignee_id`/`due_at`、
+  同 `event_id` 重投的 `200`/`event_id_replay` 与重投后 `counts`、`GET /api/wecom/outbox` 的 `count` 与接收人；
+- 判定行：`evidence/verify-arbitrary.txt` 末行 `判定字段：{"verdict":"PASS",...}`；退出码 0 才算通过。
 
 ## CI（GitHub Actions）
 
@@ -213,7 +248,7 @@ Fri 2026-12-04 16:00 +08  ──3 个工作日──▶  Wed 2026-12-09 16:00 +0
 ```text
 app/            api.py config.py db.py models.py service.py calendar.py polling.py seed.py
 tests/          9 个测试模块（pytest + httpx，ASGI 传输）
-scripts/        run_e2e.py pg_live_check.py refresh_evidence.py seed_demo.py
+scripts/        run_e2e.py pg_live_check.py refresh_evidence.py verify_acceptance.py seed_demo.py
 samples/        contract_signed_event.json sop_tasks_response.json
 migrations/     Alembic 迁移（真库 autogenerate）
 evidence/       tests.txt e2e-run.txt pg-live.txt
